@@ -153,7 +153,7 @@ function renderCharacter(p){
  document.body.classList.add('playing');let c=$('characterCard');c.replaceChildren();
  if(p.held===undefined)p.held=p.inv.includes(p.weapon)?p.weapon:null;else if(!p.inv.includes(p.held))p.held=null;if(p.held&&!weapons[p.held]&&p.held!=='Taschenlampe')p.held=null;
  p.weapon=weapons[p.held]?p.held:'Fäuste';
- let h=document.createElement('h2');h.textContent=p.name;c.append(h);
+ let h=document.createElement('h2');h.textContent=p.name;const pawnColor1047=colors[players.indexOf(p)]||colors[current];h.style.setProperty('background',pawnColor1047,'important');h.style.setProperty('color', ['#1976d2','#8e44ad'].includes(pawnColor1047)?'#ffffff':'#151515','important');h.style.setProperty('text-shadow','none','important');c.append(h);
  let portrait=document.createElement('div');portrait.className='portrait62';portrait.innerHTML=portrait7(p);c.append(portrait);
  for(let [label,val,color] of [['Gesundheit',p.hp,'#a04438'],['Infektion',p.inf,'#748b47'],['Energie',p.en,'#b18b36']]){let row=document.createElement('div');row.className='stat62';row.textContent=({'Gesundheit':'♥','Infektion':'☣','Energie':'ϟ'}[label])+' '+val+'%';row.title=label;row.setAttribute('aria-label',label+' '+val+' Prozent');let bar=document.createElement('progress');bar.max=100;bar.value=val;bar.style.accentColor=color;row.append(bar);c.append(row)}
  let at=document.createElement('div');at.className='attrs62';p.a.forEach((v,i)=>{let e=document.createElement('span');e.textContent=['STR','GES','INT','AUS','CHA'][i]+' '+v;at.append(e)});c.append(at);
