@@ -750,3 +750,27 @@ const old=renderCampaign;renderCampaign=function(){old();const p=players[current
 </script><style>#more.action1020{animation:actionGlow1020 1.15s ease-in-out infinite!important;border-color:#ffd36c!important;color:#ffe4a0!important}@keyframes actionGlow1020{50%{box-shadow:0 0 15px 5px #ffc44b;background:#705020}}</style><script>
 (()=>{const b=$('more');const panel=$('mobilePanel96');function available(){const p=players[current];return !!(p&&!p.down&&!p.escaped&&!p.z&&!busy&&(phase==='event'||(['roll','done'].includes(phase)&&(window.npcAt933?.().length||buildings[p.pos]||ground[p.pos]?.length||[5,174,106].includes(p.pos)))))}const old=render;render=function(...args){const r=old.apply(this,args);b.classList.toggle('action1020',available());return r;};b.onclick=()=>{if(busy||!players[current])return;const p=players[current];if(phase==='event'){showArrival();return;}if(['roll','done'].includes(phase)){if(window.npcMeet933?.())return;if([5,174,106].includes(p.pos)){showArrival();return;}if(buildings[p.pos]){buildingCard83();return;}}panel.hidden=!panel.hidden;};})();
 </script>
+<script>
+(()=>{
+const oldArrival=showArrival;
+function heliCard1021(){
+ const p=players[current];if(!p||p.pos!==106||p.down||p.escaped||p.z||busy||!['roll','done'].includes(phase))return false;
+ const h=heli1013(),people=campaign.story925?.people||{};
+ if(people.Vanessa?.side938?.status==='Erfüllt'||campaign.joined1012?.includes('Vanessa'))h.medic=true;
+ if(people.Adam?.side938?.status==='Erfüllt'||campaign.joined1012?.includes('Adam'))h.bandage=true;
+ const actions=[];let msg='';
+ function valid(){return players[current]===p&&p.pos===106&&!p.down&&!p.escaped&&!busy;}
+ if(h.departed)msg='Der Hubschrauber ist bereits abgeflogen.';
+ else if(h.start!==null){msg=h.landed?'Der Hubschrauber ist gelandet. Noch '+Math.max(0,h.start+5-round)+' Runden Zeit zum Einsteigen.':'Signal gesehen. Ankunft in '+Math.max(0,h.start+3-round)+' Runden.';
+ if(h.landed)actions.push(['Jetzt mit Hubschrauber fliehen',()=>{if(!valid())return;renderCampaign();const b=[...$('campaignPanel').querySelectorAll('button')].find(b=>b.textContent==='Jetzt mit Hubschrauber fliehen');if(b)b.click();}]);}
+ else {msg=[(h.medic?'✓':'✗')+' Rettungsleitstelle bekannt',(h.called?'✓':'✗')+' Notruf gesendet',(p.inv.includes('Signalrakete')?'✓':'✗')+' Signalrakete im Inventar'].join('\n');
+ if(h.medic&&!h.called)actions.push(['Notruf senden',()=>{if(!valid())return;h.called=true;heliMessage1013('Rettungsleitstelle','Notruf erhalten. Zünden Sie die Signalrakete am Festplatz.');persist();render();heliCard1021();}]);
+ if(h.called&&p.inv.includes('Signalrakete'))actions.push(['Signalrakete zünden',()=>{if(!valid())return;renderCampaign();const b=[...$('campaignPanel').querySelectorAll('button')].find(b=>b.textContent==='Signalrakete zünden');if(b){b.click();heliCard1021();}}]);}
+ actions.push(['Noch bleiben',()=>{}]);sceneCard('Festplatz – Feld 106',msg,'event',actions);return true;
+}
+showArrival=function(){if(!heliCard1021())return oldArrival();};
+const book=$('mission937');const svg='<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1"/></svg>';
+function restore(){if(book&&!book.querySelector('svg'))book.innerHTML=svg;}
+restore();const oldRender=render;render=function(...args){const r=oldRender.apply(this,args);restore();return r;};
+})();
+</script>
