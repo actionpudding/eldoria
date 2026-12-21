@@ -725,3 +725,22 @@ function openTest1016(){let d=$('testConfig1016');if(!d){d=document.createElemen
 window.placeNPC1016();
 (()=>{const old=move;move=function(id){if(!tc1016()?.free)return old(id);const p=players[current];if(!p||busy||p.down||p.escaped||!['roll','done','move'].includes(phase)||!nodeById[id]||id===p.pos||!$('scenePopup').hidden||document.querySelector('dialog[open]'))return;p.inside=false;p.pos=id;remaining=0;window.resumeRoute934=null;phase='done';if(encounter()){render();persist();return;}phase=events[id]&&!buildings[id]&&!searched.includes(id)?'event':'done';render();if(!window.npcMeet933?.())showArrival();persist()};const oldRender=render;render=function(){if(tc1016()?.god)for(const p of players){if(!p.dead949){p.hp=Math.max(1,p.hp);p.inf=Math.min(99,p.inf)}}oldRender();const free=!!tc1016()?.free&&['roll','done','move'].includes(phase);document.body.classList.toggle('free1016',free);if(free&&players.length){$('status').textContent='Test: Feld antippen';for(const n of nodes)$('f'+n.id)?.classList.remove('unreachable1001');if(phase==='roll')$('roll').disabled=true;}}})();
 </script>
+<script>
+(()=>{
+const arrival=showArrival;
+function exitCard1017(){
+ const p=players[current];if(!p||p.down||p.z||p.escaped||busy||!['roll','done'].includes(phase))return false;
+ const car=p.pos===5,forest=p.pos===174;if(!car&&!forest)return false;
+ const a=campaign.alex1010,ready=car?!!(campaign.car&&campaign.fuel&&(campaign.key||a?.key||p.inv.includes('Autoschlüssel'))):!!window.forestReady1014?.();
+ const route=car?'Auto':'Wald';
+ const actions=[];
+ if(ready)actions.push([car?'Mit dem Auto fliehen':'Durch den Wald fliehen',()=>{if(p.escaped||players[current]!==p||p.pos!==(car?5:174))return;if(car){campaign.key=true;const i=p.inv.indexOf('Autoschlüssel');if(i>=0)p.inv.splice(i,1);}p.escaped=true;p.inside=false;remaining=0;phase='done';campaign.escaped.push(p.name+' ('+route+')');log(p.name+' ist entkommen: '+route);render();persist();storyEnding922(p,route);}]);
+ actions.push(['Noch bleiben',()=>{}]);
+ if(car&&!ready){if(!campaign.car&&p.inv.includes('Werkzeugkasten')&&!a?.tools)actions.unshift(['Auto reparieren – W20',()=>animateDie(20,w=>{if(w+p.a[2]>=14){p.inv.splice(p.inv.indexOf('Werkzeugkasten'),1);campaign.car=true;}else log('Reparatur fehlgeschlagen');phase='done';render();persist();exitCard1017();})]);if(!campaign.fuel&&p.inv.includes('Benzinkanister')&&!a?.fuel)actions.unshift(['Auto betanken',()=>{p.inv.splice(p.inv.indexOf('Benzinkanister'),1);campaign.fuel=true;render();persist();exitCard1017();}]);if(!campaign.key&&!a?.key&&!hasMission994('Autoschlüssel')&&!campaign.story925?.people?.Alex?.phone)actions.unshift(['Autoschlüssel suchen – W20',()=>animateDie(20,w=>{if(w+p.a[2]>=12)giveMission994(p,'Autoschlüssel');else log('Kein Schlüssel gefunden');phase='done';render();persist();exitCard1017();})]);}
+ const msg=car?(ready?'Das Auto ist fahrbereit. Ihr könnt Rettigheim verlassen.':('Noch benötigt: '+[!campaign.car?'Reparatur':null,!campaign.fuel?'Treibstoff':null,!(campaign.key||a?.key||p.inv.includes('Autoschlüssel'))?'Autoschlüssel':null].filter(Boolean).join(', ')+'.')):(ready?'Der Waldweg ist gesichert. Ihr könnt Rettigheim verlassen.':'Jürgens und Krissis Missionen müssen abgeschlossen sein.');
+ sceneCard(car?'Fluchtauto – Feld 005':'Waldausgang – Feld 174',msg,'event',actions);return true;
+}
+showArrival=function(){if(!exitCard1017())return arrival();};
+const old=renderCampaign;renderCampaign=function(){old();const p=players[current],q=$('campaignPanel');if(p&&q&&!p.escaped&&!p.down&&!p.z&&[5,174].includes(p.pos)&&['roll','done'].includes(phase))btn(q,'Fluchtpunkt öffnen',exitCard1017);};
+})();
+</script>
